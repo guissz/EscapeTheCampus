@@ -110,11 +110,11 @@ typedef struct {
 	int a;
 	int b;
 	int c;
-	int x_vertice; // ponto mínimo em X (-b / (2*a))
-	int y_minimo; // valor mínimo de f(x_vertice)
-	int x_ponteiro; // posição atual do cursor no eixo X
-	int x_min; // limite esquerdo do eixo X
-	int x_max; // limite direito do eixo X
+	int x_vertice;
+	int y_minimo; 
+	int x_ponteiro; 
+	int x_min; 
+	int x_max; 
 	int tentativa_atual;
 	int tempo_erro;
 	int tempo_acerto;
@@ -122,6 +122,22 @@ typedef struct {
 	bool erro;
 	bool acertou;
 } EnigmaCalculo;
+
+// Enigma 7
+typedef struct {
+	int x1, y1;
+	int x2, y2;
+	int m_correto;
+	int m_dial;
+	int m_min;
+	int m_max;
+	int tentativa_atual;
+	int tempo_erro;
+	int tempo_acerto;
+	bool resolvido;
+	bool erro;
+	bool acertou;
+} EnigmaGA;
 
 // MÁQUINA DE ESTADO
 typedef enum { 
@@ -134,6 +150,8 @@ typedef enum {
 	ESTADO_ENIGMA4,
 	ESTADO_ENIGMA5,
 	ESTADO_ENIGMA6,
+	ESTADO_ENIGMA7,
+	ESTADO_VITORIA,
 	ESTADO_SAIR 
 } Estado;
 
@@ -271,11 +289,11 @@ int avaliar_enigma_calculo(const EnigmaCalculo *e, int x) {
 
 void gerar_enigma_calculo(EnigmaCalculo* e) {
 	const int catalogo[][5] = {
-		{ 1, -4,  5,  2, 1 }, // x² - 4x + 5 -> minimo em x = 2
-		{ 1, -6, 11,  3, 2 }, // x² - 6x + 11 -> minimo em x = 3
-		{ 1,  2,  3, -1, 2 }, // x² + 2x + 3 -> minimo em x = -1
-		{ 2, -8,  9,  2, 1 }, // 2x² - 8x + 9 -> minimo em x = 2
-		{ 1, -2,  4,  1, 3 }  // x² - 2x + 4 -> minimo em x = 1
+		{ 1, -4,  5,  2, 1 },
+		{ 1, -6, 11,  3, 2 },
+		{ 1,  2,  3, -1, 2 },
+		{ 2, -8,  9,  2, 1 },
+		{ 1, -2,  4,  1, 3 }
 	};
 
 	int total_funcoes = (int)(sizeof(catalogo) / sizeof(catalogo[0]));
@@ -302,6 +320,39 @@ void gerar_enigma_calculo(EnigmaCalculo* e) {
 	} while (e->x_ponteiro == e->x_vertice);
 }
 
+void gerar_enigma_ga(EnigmaGA *ga) {
+	const int catalogo[][5] = {
+		{  1,  2,  3,  6,  2 },
+		{  0,  1,  2,  5,  2 },
+		{ -2, -1,  1,  5,  2 },
+		{  1,  5,  4, -1, -2 }, 
+		{  0,  3,  3,  3,  0 }  
+	};
+
+	int total = (int)(sizeof(catalogo) / sizeof(catalogo[0]));
+	int idx = rand() % total;
+
+	ga->x1 = catalogo[idx][0];
+	ga->y1 = catalogo[idx][1];
+	ga->x2 = catalogo[idx][2];
+	ga->y2 = catalogo[idx][3];
+	ga->m_correto = catalogo[idx][4];
+
+	ga->m_min = -5;
+	ga->m_max = 5;
+
+	ga->tentativa_atual = 0;
+	ga->tempo_erro = 0;
+	ga->tempo_acerto = 0;
+	ga->resolvido = false;
+	ga->erro = false;
+	ga->acertou = false;
+
+	do {
+		ga->m_dial = ga->m_min + (rand() % (ga->m_max - ga->m_min + 1));
+	} while (ga->m_dial == ga->m_correto);
+}
+
 int main() {
 
 	// INICIALIZAÇÃO DO ALLEGRO
@@ -313,14 +364,12 @@ int main() {
 	al_init_primitives_addon();
 	al_init_image_addon();
 
-	//al_set_new_bitmap_format(ALLEGRO_PIXEL_FORMAT_ARGB_4444);
-
 	ALLEGRO_DISPLAY *display = al_create_display(LARGURA_TELA, ALTURA_TELA);
 	al_set_window_title(display, "Escape The Campus - Base");
 
 	ALLEGRO_TIMER *timer = al_create_timer(1.0 / FPS);
 	ALLEGRO_EVENT_QUEUE *fila_eventos = al_create_event_queue();
-	ALLEGRO_FONT *fonte = al_create_builtin_font(); // ALLEGRO_FONT *fonte = al_load_font("arial.ttf", 24, 0);
+	ALLEGRO_FONT *fonte = al_create_builtin_font();
 	ALLEGRO_BITMAP *mapa_fase1 = al_load_bitmap("mapa_fase1.jpg");
 	ALLEGRO_BITMAP *mapa_fase2 = NULL;
 
@@ -380,6 +429,10 @@ int main() {
 	EnigmaCalculo e;
 	gerar_enigma_calculo(&e);
 
+	// INICIALIZAÇÃO DO ENIGMA 7 (GEOMETRIA ANALÍTICA)
+	EnigmaGA ga;
+	gerar_enigma_ga(&ga);
+
 	// INICIALIZAÇÃO DO TEMPORIZADOR
 	static int contador_tempo = 0;
 	al_start_timer(timer);
@@ -400,7 +453,7 @@ int main() {
 				if (estado_atual == ESTADO_ENIGMA1 || estado_atual == ESTADO_ENIGMA2 || estado_atual == ESTADO_ENIGMA3) {
 					estado_atual = ESTADO_FASE1;
 				} 
-				else if (estado_atual == ESTADO_ENIGMA4 || estado_atual == ESTADO_ENIGMA5 || estado_atual == ESTADO_ENIGMA6) {
+				else if (estado_atual == ESTADO_ENIGMA4 || estado_atual == ESTADO_ENIGMA5 || estado_atual == ESTADO_ENIGMA6 || estado_atual == ESTADO_ENIGMA7) {
 					estado_atual = ESTADO_FASE2;
 				} else {
 					rodando = false;
@@ -551,6 +604,32 @@ int main() {
 						estado_atual = ESTADO_ENIGMA6;
 						redesenhar = true;
 					}
+
+					bool perto_ga = !ga.resolvido && (
+						jogador.x < 1125.0f + 100.0f + margem &&
+						jogador.x + jogador.largura > 1125.0f - margem &&
+						jogador.y < 143.0f + 335.0f + margem &&
+						jogador.y + jogador.altura > 143.0f - margem
+						);
+
+					if (perto_ga) {
+						gerar_enigma_ga(&ga);
+						estado_atual = ESTADO_ENIGMA7;
+						redesenhar = true;
+					}
+
+					bool perto_porta_saida = (web.resolvido && bd.resolvido && e.resolvido && ga.resolvido) &&
+						(jogador.x < 600.0f + 100.0f + 25.0f && jogador.x + jogador.largura > 600.0f - 25.0f &&
+							jogador.y < 30.0f + 120.0f + 25.0f && jogador.y + jogador.altura > 30.0f - 25.0f);
+
+					if (perto_porta_saida) {
+						if (mapa_fase2 != NULL) {
+							al_destroy_bitmap(mapa_fase2);
+							mapa_fase2 = NULL;
+						}
+						estado_atual = ESTADO_VITORIA;
+						redesenhar = true;
+					}
 				}
 			}
 
@@ -585,6 +664,42 @@ int main() {
 						e.tentativa_atual = 1;
 						e.erro = true;
 						e.tempo_erro = 120;
+					}
+					redesenhar = true;
+				}
+			}
+
+			if (estado_atual == ESTADO_ENIGMA7 && !ga.resolvido && !ga.acertou) {
+				if (evento.keyboard.keycode == ALLEGRO_KEY_LEFT || evento.keyboard.keycode == ALLEGRO_KEY_A) {
+					if (ga.m_dial > ga.m_min) {
+						ga.m_dial--;
+						ga.erro = false;
+						redesenhar = true;
+					}
+				}
+				else if (evento.keyboard.keycode == ALLEGRO_KEY_RIGHT || evento.keyboard.keycode == ALLEGRO_KEY_D) {
+					if (ga.m_dial < ga.m_max) {
+						ga.m_dial++;
+						ga.erro = false;
+						redesenhar = true;
+					}
+				}
+				else if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER || evento.keyboard.keycode == ALLEGRO_KEY_PAD_ENTER) {
+					if (ga.m_dial == ga.m_correto) {
+						hud.enigmas_resolvidos++;
+						if (ga.tentativa_atual == 0) {
+							hud.pontuacao += 1000;
+						}
+						ga.resolvido = true;
+						ga.acertou = true;
+						ga.tempo_acerto = 90;
+					}
+					else {
+						hud.pontuacao -= 500;
+						if (hud.pontuacao < 0) hud.pontuacao = 0;
+						ga.tentativa_atual = 1;
+						ga.erro = true;
+						ga.tempo_erro = 120;
 					}
 					redesenhar = true;
 				}
@@ -1035,6 +1150,21 @@ int main() {
 				}
 			}
 
+			if (estado_atual == ESTADO_ENIGMA7 && ga.acertou) {
+				ga.tempo_acerto--;
+				if (ga.tempo_acerto <= 0) {
+					ga.acertou = false;
+					estado_atual = ESTADO_FASE2;
+				}
+			}
+
+			if (estado_atual == ESTADO_ENIGMA7 && ga.erro) {
+				ga.tempo_erro--;
+				if (ga.tempo_erro <= 0) {
+					ga.erro = false;
+				}
+			}
+
 			// Fase 1
 			if (estado_atual == ESTADO_FASE1) {
 				jogador.x += jogador.velocidade_x;
@@ -1278,7 +1408,7 @@ int main() {
 				else if (perto_porta) {
 					al_draw_filled_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgba(0, 0, 0, 200));
 					al_draw_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgb(0, 255, 255), 2.0f);
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 578, ALLEGRO_ALIGN_CENTRE, "Pressione [ E ] para abrir a porta e escapar!");
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 578, ALLEGRO_ALIGN_CENTRE, "Pressione [ E ] para ir até a próxima fase!");
 				}
 
 				break;
@@ -1295,31 +1425,6 @@ int main() {
 				sprintf_s(texto_hud_f2, sizeof(texto_hud_f2), "FASE: %d  |  TEMPO: %02d:%02d  |  PONTUACAO: %d  |  ENIGMAS: %d/%d", hud.fase_atual, minutos_f2, segundos_f2, hud.pontuacao, hud.enigmas_resolvidos, hud.total_enigmas);
 
 				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 20, ALLEGRO_ALIGN_CENTRE, texto_hud_f2);
-
-				/* DEBUG FASE 2 CORRIGIDO
-				ALLEGRO_COLOR cor_debug = al_map_rgb(255, 0, 0);
-				// 1. Bancada Superior
-				al_draw_rectangle(0.0f, 0.0f, 1280.0f, 148.0f, cor_debug, 2.0f);
-				// 2. Bancada Lateral Esquerda RESOLVIDO
-				al_draw_rectangle(0.0f, 0.0f, 55.0f, 720.0f, cor_debug, 2.0f);
-				// 3. Bancada Inferior RESOLVIDO
-				al_draw_rectangle(0.0f, 675.0f, 1280.0f, 720.0f, cor_debug, 2.0f);
-				// 4. Bancada Direita RESOLVIDO
-				al_draw_rectangle(1225.0f, 498.0f, 1280.0f, 720.0f, cor_debug, 2.0f);
-				// 5. Web (245, 260, 50, 200) RESOLVIDO
-				al_draw_rectangle(245.0f, 260.0f, 245.0f + 90.0f, 260.0f + 200.0f, cor_debug, 2.0f);
-				// 6. Banco de Dados (512, 300, 630, 110) RESOLVIDO
-				al_draw_rectangle(535.0f, 300.0f, 535.0f + 350.0f, 300.0f + 110.0f, cor_debug, 2.0f);
-				// 7. G.A (1040, 220, 100, 340) RESOLVIDO
-				al_draw_rectangle(1125.0f, 143.0f, 1125.0f + 100.0f, 150.0f + 335.0f, cor_debug, 2.0f);
-				// 8. Pré-cálculo (380, 500, 320, 80) RESOLVIDO
-				al_draw_rectangle(510.0f, 570.0f, 510.0f + 360.0f, 570.0f + 80.0f, cor_debug, 2.0f);
-
-				// 9. Porta de Saída (600, 30, 100, 120)
-
-				// 10. Caixa do Jogador (Verde)
-				al_draw_rectangle(jogador.x, jogador.y, jogador.x + jogador.largura, jogador.y + jogador.altura, al_map_rgb(0, 255, 0), 2.0f);
-				*/
 
 				float brilho_f2 = (float)(sin(al_get_time() * 6.0) + 1.0) * 0.5f;
 				ALLEGRO_COLOR cor_alerta_f2 = al_map_rgb(255, (int)(255 * brilho_f2), 0);
@@ -1342,9 +1447,51 @@ int main() {
 					al_draw_text(fonte, cor_alerta_f2, 510.0f + (360.0f / 2.0f), 542.0f, ALLEGRO_ALIGN_CENTER, "[ PRE-CALCULO ]");
 				}
 
+				// Se o Enigma 7 (Geometria Analítica) não estiver resolvido
+				if (!ga.resolvido) {
+					al_draw_rectangle(1115.0f, 200.0f, 1115.0f + 100.0f, 200.0f + 300.0f, cor_alerta_f2, 3.0f);
+					al_draw_text(fonte, cor_alerta_f2, 1125.0f + (100.0f / 2.0f), 185.0f, ALLEGRO_ALIGN_CENTRE, "[ G.A ]");
+				}
+
+				if (web.resolvido && bd.resolvido && e.resolvido && ga.resolvido) {
+					float brilho_saida = (float)(sin(al_get_time() * 6.0) + 1.0) * 0.5f;
+					ALLEGRO_COLOR cor_saida = al_map_rgb(0, (int)(255 * brilho_saida), 255);
+					al_draw_rectangle(600.0f, 70.0f, 600.0f + 100.0f, 70.0f + 120.0f, cor_saida, 3.0f);
+					al_draw_text(fonte, cor_saida, 600.0f + (100.0f / 2.0f), 196.0f, ALLEGRO_ALIGN_CENTRE, "[ SAIDA ]");
+				}
+
 				float sx_f2 = jogador.frame_atual * jogador.tamanho_frame;
 				float sy_f2 = jogador.direcao * jogador.tamanho_frame;
 				al_draw_scaled_bitmap(jogador.spritesheet, sx_f2, sy_f2, jogador.tamanho_frame, jogador.tamanho_frame, jogador.x, jogador.y, jogador.largura, jogador.altura, 0);
+
+				float margem = 25.0f;
+
+				bool perto_web = !web.resolvido && (jogador.x < 245.0f + 90.0f + margem && jogador.x + jogador.largura > 245.0f - margem &&
+					jogador.y < 260.0f + 200.0f + margem && jogador.y + jogador.altura > 260.0f - margem);
+
+				bool perto_bd = !bd.resolvido && (jogador.x < 535.0f + 350.0f + margem && jogador.x + jogador.largura > 535.0f - margem &&
+					jogador.y < 300.0f + 110.0f + margem && jogador.y + jogador.altura > 300.0f - margem);
+
+				bool perto_calc = !e.resolvido && (jogador.x < 510.0f + 360.0f + margem && jogador.x + jogador.largura > 510.0f - margem &&
+					jogador.y < 570.0f + 80.0f + margem && jogador.y + jogador.altura > 570.0f - margem);
+
+				bool perto_ga = !ga.resolvido && (jogador.x < 1125.0f + 100.0f + margem && jogador.x + jogador.largura > 1125.0f - margem &&
+					jogador.y < 143.0f + 335.0f + margem && jogador.y + jogador.altura > 143.0f - margem);
+
+				bool perto_porta_saida = (web.resolvido && bd.resolvido && e.resolvido && ga.resolvido) &&
+					(jogador.x < 600.0f + 100.0f + margem && jogador.x + jogador.largura > 600.0f - margem &&
+						jogador.y < 30.0f + 120.0f + margem && jogador.y + jogador.altura > 30.0f - margem);
+
+				if (perto_web || perto_bd || perto_calc || perto_ga) {
+					al_draw_filled_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgba(0, 0, 0, 200));
+					al_draw_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgb(0, 255, 255), 2.0f);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 578, ALLEGRO_ALIGN_CENTRE, "Pressione [ E ] para interagir com o Enigma");
+				}
+				else if (perto_porta_saida) {
+					al_draw_filled_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgba(0, 0, 0, 200));
+					al_draw_rectangle(LARGURA_TELA / 2 - 220, 560, LARGURA_TELA / 2 + 220, 620, al_map_rgb(0, 255, 255), 2.0f);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 578, ALLEGRO_ALIGN_CENTRE, "Pressione [ E ] para abrir a porta e escapar!");
+				}
 
 				break;
 			}
@@ -1690,8 +1837,73 @@ int main() {
 				break;
 			}
 
-				default:
-					break;
+			// ENIGMA 7
+			case ESTADO_ENIGMA7: {
+				al_clear_to_color(al_map_rgb(20, 22, 36));
+				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2.0f, 18.0f, ALLEGRO_ALIGN_CENTRE, "LASER DA PORTA - GEOMETRIA ANALITICA");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 44.0f, ALLEGRO_ALIGN_CENTER, "COMO CALCULAR O COEFICIENTE ANGULAR (m):");
+				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 64.0f, ALLEGRO_ALIGN_CENTER, "1. Dados dois pontos A(x1, y1) e B(x2, y2), a inclinacao da reta e m = (y2 - y1) / (x2 - x1).");
+				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 84.0f, ALLEGRO_ALIGN_CENTER, "2. Ex: com A(1, 2) e B(3, 6), temos m = (6 - 2) / (3 - 1) = 4 / 2 = 2.");
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2.0f, 112.0f, ALLEGRO_ALIGN_CENTER, "OBJETIVO: Ajuste o laser para o coeficiente angular m e pressione ENTER para alinha-lo.");
+
+				char texto_pontos[128];
+				sprintf_s(texto_pontos, sizeof(texto_pontos), "PONTOS: A(%d, %d)   e   B(%d, %d)",
+					ga.x1, ga.y1, ga.x2, ga.y2);
+				al_draw_text(fonte, al_map_rgb(100, 255, 150), LARGURA_TELA / 2.0f, 148.0f, ALLEGRO_ALIGN_CENTER, texto_pontos);
+
+				char texto_dial[128];
+				sprintf_s(texto_dial, sizeof(texto_dial), "DIAL DO LASER: m = %d", ga.m_dial);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 174.0f, ALLEGRO_ALIGN_CENTER, texto_dial);
+
+				// Painel do feixe de laser com primitivas
+				float px1 = 220.0f;
+				float py1 = 210.0f;
+				float px2 = LARGURA_TELA - 220.0f;
+				float py2 = 395.0f;
+
+				al_draw_filled_rectangle(px1, py1, px2, py2, al_map_rgb(12, 14, 24));
+				al_draw_rectangle(px1, py1, px2, py2, al_map_rgb(120, 140, 170), 2.0f);
+
+				float emissor_x = px1 + 70.0f;
+				float emissor_y = (py1 + py2) / 2.0f;
+				float alvo_x = px2 - 70.0f;
+				float alvo_y_correto = emissor_y - (ga.m_correto * 18.0f);
+				float alvo_y_atual = emissor_y - (ga.m_dial * 18.0f);
+
+				if (alvo_y_correto < py1 + 25.0f) alvo_y_correto = py1 + 25.0f;
+				if (alvo_y_correto > py2 - 25.0f) alvo_y_correto = py2 - 25.0f;
+				if (alvo_y_atual < py1 + 15.0f) alvo_y_atual = py1 + 15.0f;
+				if (alvo_y_atual > py2 - 15.0f) alvo_y_atual = py2 - 15.0f;
+
+				// Sensor da porta à direita
+				al_draw_filled_rectangle(alvo_x - 8.0f, alvo_y_correto - 16.0f, alvo_x + 8.0f, alvo_y_correto + 16.0f, al_map_rgb(0, 220, 255));
+				// Feixe do laser saindo do emissor
+				ALLEGRO_COLOR cor_laser = (ga.m_dial == ga.m_correto) ? al_map_rgb(0, 255, 100) : al_map_rgb(255, 80, 80);
+				al_draw_line(emissor_x, emissor_y, alvo_x, alvo_y_atual, cor_laser, 3.0f);
+				al_draw_filled_circle(emissor_x, emissor_y, 10.0f, al_map_rgb(255, 200, 0));
+
+				if (ga.erro) {
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
+						"FEIXE DESALINHADO! Tente novamente (-500 pontos)");
+				}
+				if (ga.acertou) {
+					if (ga.tentativa_atual == 0) {
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
+							"CORRETO! +1000 pontos de primeira!");
+					}
+					else {
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
+							"CORRETO!");
+					}
+				}
+
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER,
+					"[SETAS / A-D] Ajustar dial m   |   [ENTER] Disparar laser   |   [ESC] Voltar para Fase 2");
+				break;
+			}
+
+			default:
+				break;
 			}
 
 			al_flip_display();
