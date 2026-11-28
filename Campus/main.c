@@ -152,6 +152,7 @@ typedef enum {
 	ESTADO_ENIGMA6,
 	ESTADO_ENIGMA7,
 	ESTADO_VITORIA,
+	ESTADO_GAMEOVER,
 	ESTADO_SAIR 
 } Estado;
 
@@ -353,6 +354,30 @@ void gerar_enigma_ga(EnigmaGA *ga) {
 	} while (ga->m_dial == ga->m_correto);
 }
 
+void reiniciar_jogo(Jogador *jogador, HUD *hud, EnigmaALU *alu, EnigmaRegistradores *reg,
+	EnigmaAlgoritmo *alg, EnigmaWeb *web, EnigmaBD *bd, EnigmaCalculo *e, EnigmaGA *ga) {
+	jogador->x = 150.0f;
+	jogador->y = 300.0f;
+	jogador->velocidade_x = 0.0f;
+	jogador->velocidade_y = 0.0f;
+	jogador->frame_atual = 0;
+	jogador->direcao = 0;
+
+	hud->pontuacao = 10000;
+	hud->segundos_restantes = 600;
+	hud->enigmas_resolvidos = 0;
+	hud->fase_atual = 1;
+	hud->total_enigmas = 3;
+
+	gerar_numeros_alu(alu);
+	gerar_registradores(reg);
+	gerar_algoritmo(alg);
+	gerar_enigma_web(web);
+	gerar_banco_dados(bd);
+	gerar_enigma_calculo(e);
+	gerar_enigma_ga(ga);
+}
+
 int main() {
 
 	// INICIALIZAÇÃO DO ALLEGRO
@@ -449,20 +474,43 @@ int main() {
 
 		// CONTROLE DE TECLAS
 		else if (evento.type == ALLEGRO_EVENT_KEY_DOWN) {
-			if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
-				if (estado_atual == ESTADO_ENIGMA1 || estado_atual == ESTADO_ENIGMA2 || estado_atual == ESTADO_ENIGMA3) {
+			if (estado_atual == ESTADO_VITORIA || estado_atual == ESTADO_GAMEOVER) {
+				if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER || evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+					if (mapa_fase1 != NULL) {
+						al_destroy_bitmap(mapa_fase1);
+						mapa_fase1 = NULL;
+					}
+					if (mapa_fase2 != NULL) {
+						al_destroy_bitmap(mapa_fase2);
+						mapa_fase2 = NULL;
+					}
+					reiniciar_jogo(&jogador, &hud, &alu, &reg, &alg, &web, &bd, &e, &ga);
+					contador_tempo = 0;
+					estado_atual = ESTADO_MENU;
+					redesenhar = true;
+				}
+			}
+			else if (estado_atual == ESTADO_MENU) {
+				if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
+					if (mapa_fase1 == NULL) {
+						mapa_fase1 = al_load_bitmap("mapa_fase1.jpg");
+					}
 					estado_atual = ESTADO_FASE1;
-				} 
-				else if (estado_atual == ESTADO_ENIGMA4 || estado_atual == ESTADO_ENIGMA5 || estado_atual == ESTADO_ENIGMA6 || estado_atual == ESTADO_ENIGMA7) {
-					estado_atual = ESTADO_FASE2;
-				} else {
+					redesenhar = true;
+				}
+				else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
 					rodando = false;
 				}
 			}
-
-			if (estado_atual == ESTADO_MENU) {
-				if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
+			else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
+				if (estado_atual == ESTADO_ENIGMA1 || estado_atual == ESTADO_ENIGMA2 || estado_atual == ESTADO_ENIGMA3) {
 					estado_atual = ESTADO_FASE1;
+				}
+				else if (estado_atual == ESTADO_ENIGMA4 || estado_atual == ESTADO_ENIGMA5 || estado_atual == ESTADO_ENIGMA6 || estado_atual == ESTADO_ENIGMA7) {
+					estado_atual = ESTADO_FASE2;
+				}
+				else {
+					rodando = false;
 				}
 			}
 
@@ -1041,7 +1089,7 @@ int main() {
 		else if (evento.type == ALLEGRO_EVENT_TIMER) {
 			redesenhar = true;
 
-			if (estado_atual != ESTADO_MENU) {
+			if (estado_atual != ESTADO_MENU && estado_atual != ESTADO_VITORIA && estado_atual != ESTADO_GAMEOVER) {
 				contador_tempo++;
 
 				if (contador_tempo >= 60) {
@@ -1050,14 +1098,26 @@ int main() {
 
 						if (hud.pontuacao >= 10) {
 							hud.pontuacao -= 10;
-						} else {
+						}
+						else {
 							hud.pontuacao = 0;
 						}
-					} else {
+					}
 
+					if (hud.segundos_restantes <= 0 || hud.pontuacao <= 0) {
+						if (mapa_fase1 != NULL) {
+							al_destroy_bitmap(mapa_fase1);
+							mapa_fase1 = NULL;
+						}
+						if (mapa_fase2 != NULL) {
+							al_destroy_bitmap(mapa_fase2);
+							mapa_fase2 = NULL;
+						}
+						estado_atual = ESTADO_GAMEOVER;
+						redesenhar = true;
 					}
 					contador_tempo = 0;
-				}	
+				}
 			}
 
 			if (estado_atual == ESTADO_ENIGMA1 && alu.acertou) {
@@ -1342,7 +1402,9 @@ int main() {
 				
 			// FASE 1
 			case ESTADO_FASE1: {
-				al_draw_bitmap(mapa_fase1, 0, 0, 0);
+				if (mapa_fase1 != NULL) {
+					al_draw_bitmap(mapa_fase1, 0, 0, 0);
+				}
 
 				int minutos = hud.segundos_restantes / 60;
 				int segundos = hud.segundos_restantes % 60;
@@ -1899,6 +1961,48 @@ int main() {
 
 				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER,
 					"[SETAS / A-D] Ajustar dial m   |   [ENTER] Disparar laser   |   [ESC] Voltar para Fase 2");
+				break;
+			}
+
+			// TELA DE VITÓRIA
+			case ESTADO_VITORIA: {
+				al_clear_to_color(al_map_rgb(15, 32, 28));
+
+				int minutos_rest = hud.segundos_restantes / 60;
+				int segs_rest = hud.segundos_restantes % 60;
+
+				char resumo_pontos[128];
+				sprintf_s(resumo_pontos, sizeof(resumo_pontos), "PONTUACAO FINAL: %d", hud.pontuacao);
+
+				char resumo_tempo[128];
+				sprintf_s(resumo_tempo, sizeof(resumo_tempo), "TEMPO RESTANTE: %02d:%02d", minutos_rest, segs_rest);
+
+				al_draw_rectangle(240.0f, 160.0f, LARGURA_TELA - 240.0f, ALTURA_TELA - 160.0f, al_map_rgb(0, 255, 140), 3.0f);
+				al_draw_text(fonte, al_map_rgb(0, 255, 140), LARGURA_TELA / 2.0f, 220.0f, ALLEGRO_ALIGN_CENTRE, "VOCE ESCAPOU DO CAMPUS!");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 280.0f, ALLEGRO_ALIGN_CENTRE, "Todos os desafios da Fase 1 e Fase 2 foram concluidos.");
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2.0f, 340.0f, ALLEGRO_ALIGN_CENTRE, resumo_pontos);
+				al_draw_text(fonte, al_map_rgb(180, 230, 255), LARGURA_TELA / 2.0f, 375.0f, ALLEGRO_ALIGN_CENTRE, resumo_tempo);
+				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 455.0f, ALLEGRO_ALIGN_CENTRE, "Pressione [ ENTER ] para voltar ao Menu");
+				break;
+			}
+
+			// TELA DE GAME OVER
+			case ESTADO_GAMEOVER: {
+				al_clear_to_color(al_map_rgb(35, 15, 20));
+
+				const char* motivo_go = (hud.segundos_restantes <= 0)
+					? "GAME OVER - O TEMPO ESGOTOU"
+					: "GAME OVER - PONTUACAO ZERADA";
+
+				char resumo_go[128];
+				sprintf_s(resumo_go, sizeof(resumo_go), "PONTUACAO FINAL: %d  |  FASE ALCANCADA: %d",hud.pontuacao, hud.fase_atual);
+
+				al_draw_rectangle(240.0f, 160.0f, LARGURA_TELA - 240.0f, ALTURA_TELA - 160.0f, al_map_rgb(255, 70, 70), 3.0f);
+				al_draw_text(fonte, al_map_rgb(255, 70, 70), LARGURA_TELA / 2.0f, 220.0f, ALLEGRO_ALIGN_CENTRE,
+					motivo_go);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 280.0f, ALLEGRO_ALIGN_CENTRE, "O sistema de seguranca bloqueou a saida antes da conclusao.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 100), LARGURA_TELA / 2.0f, 345.0f, ALLEGRO_ALIGN_CENTRE, resumo_go);
+				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 455.0f, ALLEGRO_ALIGN_CENTRE, "Pressione [ ENTER ] para voltar ao Menu");
 				break;
 			}
 
