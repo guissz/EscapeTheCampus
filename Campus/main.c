@@ -141,7 +141,8 @@ typedef struct {
 
 // MÁQUINA DE ESTADO
 typedef enum { 
-	ESTADO_MENU, 
+	ESTADO_MENU,
+	ESTADO_INTRO,
 	ESTADO_FASE1,
 	ESTADO_FASE2,
 	ESTADO_ENIGMA1, 
@@ -492,10 +493,7 @@ int main() {
 			}
 			else if (estado_atual == ESTADO_MENU) {
 				if (evento.keyboard.keycode == ALLEGRO_KEY_ENTER) {
-					if (mapa_fase1 == NULL) {
-						mapa_fase1 = al_load_bitmap("mapa_fase1.jpg");
-					}
-					estado_atual = ESTADO_FASE1;
+					estado_atual = ESTADO_INTRO;
 					redesenhar = true;
 				}
 				else if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE) {
@@ -828,7 +826,7 @@ int main() {
 			// Lógica Enigma 1
 			if (estado_atual == ESTADO_ENIGMA1) {
 				float x_inicio = LARGURA_TELA / 2 - 220;
-				float y_bits = 200;
+				float y_bits = 205;
 				float largura_bit = 45;
 				float altura_bit = 60;
 
@@ -1017,8 +1015,8 @@ int main() {
 				float largura_bloco = 130.0f;
 				float altura_bloco = 55.0f;
 				float inicio_x = LARGURA_TELA / 2 - 280.0f;
-				float y_linha1 = 220.0f;
-				float y_linha2 = 300.0f;
+				float y_linha1 = 250.0f;
+				float y_linha2 = 330.0f;
 
 				for (int i = 0; i < 8; i++) {
 					float bloco_x, bloco_y;
@@ -1050,7 +1048,7 @@ int main() {
 				}
 
 				float botao_x = LARGURA_TELA / 2 - 100.0f;
-				float botao_y = 420.0f;
+				float botao_y = 445.0f;
 				float botao_largura = 200.0f;
 				float botao_altura = 50.0f;
 
@@ -1084,12 +1082,29 @@ int main() {
 					redesenhar = true;
 				}
 			}
+
+			// Botão COMEÇAR!
+			else if (estado_atual == ESTADO_INTRO) {
+				float btn_x = LARGURA_TELA / 2.0f - 120.0f;
+				float btn_y = 605.0f;
+				float btn_larg = 240.0f;
+				float btn_alt = 50.0f;
+
+				if (mouse_x >= btn_x && mouse_x <= btn_x + btn_larg &&
+					mouse_y >= btn_y && mouse_y <= btn_y + btn_alt) {
+					if (mapa_fase1 == NULL) {
+						mapa_fase1 = al_load_bitmap("mapa_fase1.jpg");
+					}
+					estado_atual = ESTADO_FASE1;
+					redesenhar = true;
+				}
+			}
 		}
 
 		else if (evento.type == ALLEGRO_EVENT_TIMER) {
 			redesenhar = true;
 
-			if (estado_atual != ESTADO_MENU && estado_atual != ESTADO_VITORIA && estado_atual != ESTADO_GAMEOVER) {
+			if (estado_atual != ESTADO_MENU && estado_atual != ESTADO_INTRO && estado_atual != ESTADO_VITORIA && estado_atual != ESTADO_GAMEOVER) {
 				contador_tempo++;
 
 				if (contador_tempo >= 60) {
@@ -1399,6 +1414,51 @@ int main() {
 					ALLEGRO_ALIGN_CENTRE, "Pressione Enter para jogar");
 				break;
 			}
+			
+			// INTRODUÇÃO
+			case ESTADO_INTRO: {
+				al_clear_to_color(al_map_rgb(15, 20, 30));
+
+				float box_x1 = 110.0f;
+				float box_y1 = 65.0f;
+				float box_x2 = LARGURA_TELA - 110.0f;
+				float box_y2 = 575.0f;
+				float margem_esq = box_x1 + 35.0f;
+
+				al_draw_filled_rectangle(box_x1, box_y1, box_x2, box_y2, al_map_rgb(22, 28, 42));
+				al_draw_rectangle(box_x1, box_y1, box_x2, box_y2, al_map_rgb(0, 200, 255), 2.0f);
+
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), margem_esq, 95.0f, 0, "Voce dormiu durante uma aula de Ciencia da Computacao e acordou no susto as 23h50. As");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), margem_esq, 118.0f, 0, "luzes da sala ja estao apagadas, e voce tem apenas 10 minutos antes que o sistema do campus");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), margem_esq, 141.0f, 0, "execute um hard-reset e tranque todas as saidas ate amanha.");
+				al_draw_text(fonte, al_map_rgb(220, 230, 240), margem_esq, 185.0f, 0, "Para destravar a porta e escapar a tempo, voce precisa resolver 7 enigmas espalhados pelo");
+				al_draw_text(fonte, al_map_rgb(220, 230, 240), margem_esq, 208.0f, 0, "ambiente, inspirados nas disciplinas do curso. Fique de olho no relogio e na sua pontuacao");
+				al_draw_text(fonte, al_map_rgb(220, 230, 240), margem_esq, 231.0f, 0, "inicial de 10.000 pontos: se qualquer um dos dois zerar, voce fica preso.");
+
+				al_draw_circle(margem_esq + 8.0f, 282.0f, 3.5f, al_map_rgb(0, 255, 140), 1.5f);
+				al_draw_text(fonte, al_map_rgb(0, 255, 140), margem_esq + 24.0f, 276.0f, 0, "Acerto de primeira: +1.000 pontos");
+
+				al_draw_circle(margem_esq + 8.0f, 314.0f, 3.5f, al_map_rgb(255, 90, 90), 1.5f);
+				al_draw_text(fonte, al_map_rgb(255, 90, 90), margem_esq + 24.0f, 308.0f, 0, "Tentativa errada: -500 pontos");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), margem_esq, 355.0f, 0, "Controles:");
+
+				al_draw_circle(margem_esq + 8.0f, 392.0f, 3.5f, al_map_rgb(255, 255, 255), 1.5f);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), margem_esq + 24.0f, 386.0f, 0, "Mover: Setas direcionais ou WASD");
+
+				al_draw_circle(margem_esq + 8.0f, 424.0f, 3.5f, al_map_rgb(255, 255, 255), 1.5f);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), margem_esq + 24.0f, 418.0f, 0, "Interagir: Tecla E");
+				al_draw_text(fonte, al_map_rgb(180, 230, 255), margem_esq, 475.0f, 0, "O relogio ja esta rodando. Boa sorte!");
+
+				float btn_x = LARGURA_TELA / 2.0f - 120.0f;
+				float btn_y = 605.0f;
+				float btn_larg = 240.0f;
+				float btn_alt = 50.0f;
+
+				al_draw_filled_rectangle(btn_x, btn_y, btn_x + btn_larg, btn_y + btn_alt, al_map_rgb(0, 160, 110));
+				al_draw_rectangle(btn_x, btn_y, btn_x + btn_larg, btn_y + btn_alt, al_map_rgb(255, 255, 255), 2.0f);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, btn_y + 21.0f, ALLEGRO_ALIGN_CENTRE, "COMECAR!");
+				break;
+			}
 				
 			// FASE 1
 			case ESTADO_FASE1: {
@@ -1562,17 +1622,18 @@ int main() {
 			case ESTADO_ENIGMA1: {
 				al_clear_to_color(al_map_rgb(20, 30, 40));
 				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2, 20, ALLEGRO_ALIGN_CENTRE, "DECODIFICADOR ALU - SOMA BINARIA");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 55, ALLEGRO_ALIGN_CENTRE, "COMO FUNCIONA O SISTEMA BINARIO:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 75, ALLEGRO_ALIGN_CENTRE, "- Cada bloco representa uma potencia de 2 (da esquerda para a direita: 128 ate 1).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 95, ALLEGRO_ALIGN_CENTRE, "- Quando o bloco esta LIGADO (1), somamos o seu valor decimal correspondente.");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 115, ALLEGRO_ALIGN_CENTRE, "- Exemplo: Para formar o 5, ligue os blocos 4 e 1 (4 + 1 = 5).");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 48, ALLEGRO_ALIGN_CENTRE, "Objetivo: Representar em binario o valor exato da soma pedida na tela.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 72, ALLEGRO_ALIGN_CENTRE, "Instrucao: No sistema binario, cada chave so tem dois estados: ligada (1) ou desligada (0).");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 90, ALLEGRO_ALIGN_CENTRE, "Olhe os valores abaixo de cada bloco (128 ate 1) e ligue os blocos necessarios para que");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 108, ALLEGRO_ALIGN_CENTRE, "a soma deles de o resultado pedido. Depois, clique em CONFIRMAR.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 134, ALLEGRO_ALIGN_CENTRE, "Dica: Comece pelo maior valor abaixo da meta e va completando o que falta com os numeros menores.");
 
 				char operacao[64];
 				sprintf_s(operacao, sizeof(operacao), "RESOLVA A SOMA: %d + %d = %d", alu.num1, alu.num2, alu.num1 + alu.num2);
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 155, ALLEGRO_ALIGN_CENTRE, operacao);
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 166, ALLEGRO_ALIGN_CENTRE, operacao);
 
 				float x = LARGURA_TELA / 2 - 220;
-				float y = 200;
+				float y = 205;
 				float largura_bit = 45;
 				float altura_bit = 60;
 
@@ -1585,23 +1646,23 @@ int main() {
 
 					char bit[4];
 					sprintf_s(bit, sizeof(bit), "%d", alu.bits[i]);
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), bit_x + (largura_bit / 2), y + 20, ALLEGRO_ALIGN_CENTRE, bit);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), bit_x + (largura_bit / 2), y + 26, ALLEGRO_ALIGN_CENTRE, bit);
 
 					int valor_pos = 128 >> i;
 					char valor_str[8];
 					sprintf_s(valor_str, sizeof(valor_str), "%d", valor_pos);
-					al_draw_text(fonte, al_map_rgb(255, 165, 0), bit_x + (largura_bit / 2), y + 68, ALLEGRO_ALIGN_CENTRE, valor_str);
+					al_draw_text(fonte, al_map_rgb(255, 165, 0), bit_x + (largura_bit / 2), y + 72, ALLEGRO_ALIGN_CENTRE, valor_str);
 				}
 
 				if (alu.erro) {
-					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2, 315, ALLEGRO_ALIGN_CENTRE, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
 				}
 				if (alu.acertou) {
 					if (alu.tentativa_atual == 0) {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "CORRETO! +1000 pontos de primeira!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 315, ALLEGRO_ALIGN_CENTRE, "CORRETO! +1000 pontos de primeira!");
 					}
 					else {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "CORRETO!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 315, ALLEGRO_ALIGN_CENTRE, "CORRETO!");
 					}
 				}
 
@@ -1612,7 +1673,9 @@ int main() {
 
 				al_draw_filled_rectangle(botao_x, botao_y, botao_x + botao_largura, botao_y + botao_altura, al_map_rgb(0, 120, 200));
 				al_draw_rectangle(botao_x, botao_y, botao_x + botao_largura, botao_y + botao_altura, al_map_rgb(255, 255, 255), 2.0f);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, botao_y + 18, ALLEGRO_ALIGN_CENTRE, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, botao_y + 21, ALLEGRO_ALIGN_CENTRE, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2, 430, ALLEGRO_ALIGN_CENTRE, "[ESC] Voltar para Fase 1");
+
 				break;
 			}
 				
@@ -1620,13 +1683,13 @@ int main() {
 			case ESTADO_ENIGMA2: {
 				al_clear_to_color(al_map_rgb(30, 20, 40));
 				al_draw_text(fonte, al_map_rgb(255, 150, 0), LARGURA_TELA / 2, 20, ALLEGRO_ALIGN_CENTRE, "ALOCACAO DE REGISTRADORES - HEXADECIMAL");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 55, ALLEGRO_ALIGN_CENTRE, "COMO FUNCIONA O SISTEMA HEXADECIMAL E O OBJETIVO:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 75, ALLEGRO_ALIGN_CENTRE, "1. O sistema hexadecimal usa base 16: digitos 0-9 e letras A-F (A=10, B=11, C=12, D=13, E=14, F=15).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 95, ALLEGRO_ALIGN_CENTRE, "2. Ignore o prefixo '0x' e compare os valores da esquerda para a direita (Ex: 0x0D e menor que 0x41).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 115, ALLEGRO_ALIGN_CENTRE, "3. OBJETIVO: Clique no primeiro registrador para selecionar (fica amarelo) e clique em outro para");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 135, ALLEGRO_ALIGN_CENTRE, "   troca-los de lugar, organizando os 4 blocos em ORDEM CRESCENTE (do menor para o maior).");
-
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 175, ALLEGRO_ALIGN_CENTRE, "ORGANIZE OS REGISTRADORES ABAIXO:");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 48, ALLEGRO_ALIGN_CENTRE, "Objetivo: Organizar os 4 registradores em ordem crescente (do menor para o maior).");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 72, ALLEGRO_ALIGN_CENTRE, "Instrucao: Hexadecimal usa base 16: alem dos numeros de 0 a 9, as letras de A a F");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 90, ALLEGRO_ALIGN_CENTRE, "valem de 10 a 15 (A=10, B=11, C=12, D=13, E=14, F=15). Ignore o 0x e");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 108, ALLEGRO_ALIGN_CENTRE, "compare os caracteres da esquerda para a direita. Clique em um bloco para selecionar e");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 126, ALLEGRO_ALIGN_CENTRE, "em outro para trocar de lugar, depois clique em CONFIRMAR.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 152, ALLEGRO_ALIGN_CENTRE, "Dica: Compare primeiro o digito da esquerda de cada bloco - ele pesa mais no valor total.");
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 180, ALLEGRO_ALIGN_CENTRE, "ORGANIZE OS REGISTRADORES ABAIXO:");
 
 				float largura_slot = 100;
 				float altura_slot = 60;
@@ -1642,7 +1705,7 @@ int main() {
 
 					char texto_hex[16];
 					sprintf_s(texto_hex, sizeof(texto_hex), "0x%02X", reg.slots[i]);
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), slot_x + (largura_slot / 2), y_slots + 20, ALLEGRO_ALIGN_CENTRE, texto_hex);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), slot_x + (largura_slot / 2), y_slots + 26, ALLEGRO_ALIGN_CENTRE, texto_hex);
 				}
 
 				if (reg.erro) {
@@ -1664,25 +1727,28 @@ int main() {
 
 				al_draw_filled_rectangle(b_x, b_y, b_x + b_largura, b_y + b_altura, al_map_rgb(0, 150, 100));
 				al_draw_rectangle(b_x, b_y, b_x + b_largura, b_y + b_altura, al_map_rgb(255, 255, 255), 2.0f);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, b_y + 18, ALLEGRO_ALIGN_CENTRE, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, b_y + 21, ALLEGRO_ALIGN_CENTRE, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2, 420, ALLEGRO_ALIGN_CENTRE, "[ESC] Voltar para Fase 1");
+
 				break;
 			}
 
 			// ENIGMA 3
 			case ESTADO_ENIGMA3: {
 				al_clear_to_color(al_map_rgb(20, 20, 35));
-				al_draw_text(fonte, al_map_rgb(0, 200, 255), LARGURA_TELA / 2, 15, ALLEGRO_ALIGN_CENTRE, "ANALISE DE ALGORITMO - VETORES E LOOPS");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 45, ALLEGRO_ALIGN_CENTRE, "EXPLICACAO DIDATICA:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 65, ALLEGRO_ALIGN_CENTRE, "1. Em C, os vetores comecam no indice 0. As posicoes sao: 0, 1, 2, 3 e 4.");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 85, ALLEGRO_ALIGN_CENTRE, "2. O vetor tem 5 elementos: {10, 20, 30, 40, 50}.");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 105, ALLEGRO_ALIGN_CENTRE, "3. Para passar por todos sem falhar nenhum, 'i' deve ir de 0 ate 4 (5 voltas no total).");
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 125, ALLEGRO_ALIGN_CENTRE, "OBJETIVO: Preencha o espaco (___) com o numero total de iteracoes (5).");
-				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 155, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha1);
-				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 175, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha2);
-				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 195, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha3);
+				al_draw_text(fonte, al_map_rgb(0, 200, 255), LARGURA_TELA / 2, 16, ALLEGRO_ALIGN_CENTRE, "ANALISE DE ALGORITMO - VETORES E LOOPS");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 42, ALLEGRO_ALIGN_CENTRE, "Objetivo: Completar o limite do laco for para percorrer todos os elementos do vetor sem errar.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 66, ALLEGRO_ALIGN_CENTRE, "Instrucao: Um vetor em C comeca a contar no indice 0. O laco for repete o bloco");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 84, ALLEGRO_ALIGN_CENTRE, "enquanto a condicao for verdadeira (i < ___). Preencha o espaco em branco com o");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 102, ALLEGRO_ALIGN_CENTRE, "numero correto de voltas/posicoes e aperte ENTER.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 128, ALLEGRO_ALIGN_CENTRE, "Dica: Conte quantos elementos existem dentro das chaves {} do vetor - esse e o limite");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 146, ALLEGRO_ALIGN_CENTRE, "exato que o i nao deve ultrapassar.");
+				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 178, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha1);
+				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 198, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha2);
+				al_draw_text(fonte, al_map_rgb(100, 255, 100), LARGURA_TELA / 2, 218, ALLEGRO_ALIGN_CENTRE, alg.codigo_linha3);
 
 				float caixa_x = LARGURA_TELA / 2 - 100;
-				float caixa_y = 225;
+				float caixa_y = 248;
 				float caixa_largura = 200;
 				float caixa_altura = 45;
 
@@ -1691,33 +1757,34 @@ int main() {
 
 				char buffer_input[64];
 				sprintf_s(buffer_input, sizeof(buffer_input), "%s", alg.input_jogador);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, caixa_y + 12, ALLEGRO_ALIGN_CENTRE, buffer_input);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, caixa_y + 18, ALLEGRO_ALIGN_CENTRE, buffer_input);
 
 				if (alg.erro) {
-					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2, 280, ALLEGRO_ALIGN_CENTRE, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
 				}
 				if (alg.acertou) {
 					if (alg.tentativa_atual == 0) {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 280, ALLEGRO_ALIGN_CENTRE, "CORRETO! +1000 pontos de primeira!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "CORRETO! +1000 pontos de primeira!");
 					}
 					else {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 280, ALLEGRO_ALIGN_CENTRE, "CORRETO!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 310, ALLEGRO_ALIGN_CENTRE, "CORRETO!");
 					}
 				}
 
-				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2, 320, ALLEGRO_ALIGN_CENTRE, "Aperte ENTER para confirmar a resposta");
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2, 345, ALLEGRO_ALIGN_CENTRE, "[ENTER] Confirmar resposta   |   [ESC] Voltar para Fase 1");
 				break;
 			}
 			
 			// ENIGMA 4
 			case ESTADO_ENIGMA4: {
 				al_clear_to_color(al_map_rgb(20, 20, 35));
-				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2, 20, ALLEGRO_ALIGN_CENTER, "INSPECAO HTTP - LIGUE OS CODIGOS AOS SEUS SIGNIFICADOS");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 50, ALLEGRO_ALIGN_CENTER, "COMO FUNCIONA O PROTOCOLO HTTP:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 70, ALLEGRO_ALIGN_CENTER, "1. Codigos 2xx indicam Sucesso.");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 90, ALLEGRO_ALIGN_CENTER, "2. Codigos 4xx indicam Erro do Cliente.");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 110, ALLEGRO_ALIGN_CENTER, "3. Codigos 5xx indicam Erro no Servidor.");
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 135, ALLEGRO_ALIGN_CENTER, "OBJETIVO: Clique no codigo a esquerda e depois na descricao correspondente.");
+				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2, 16, ALLEGRO_ALIGN_CENTER, "INSPECAO HTTP - LIGUE OS CODIGOS AOS SEUS SIGNIFICADOS");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 42, ALLEGRO_ALIGN_CENTER, "Objetivo: Associar cada codigo de status HTTP a sua descricao correta.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 66, ALLEGRO_ALIGN_CENTER, "Instrucao: Quando um servidor web responde a uma requisicao, ele envia um codigo que indica");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 84, ALLEGRO_ALIGN_CENTER, "o resultado: 2xx para sucesso, 4xx para erro do cliente e 5xx para erro no servidor. Clique");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 102, ALLEGRO_ALIGN_CENTER, "primeiro no codigo a esquerda, depois na descricao correspondente a direita e finalize em CONFIRMAR.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 128, ALLEGRO_ALIGN_CENTER, "Dica: Olhe o primeiro digito do codigo (2, 4 ou 5) para identificar logo o tipo geral da resposta.");
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 154, ALLEGRO_ALIGN_CENTER, "Clique no codigo a esquerda e depois na descricao correspondente.");
 
 				for (int i = 0; i < 3; i++) {
 					float y_pos = 180.0f + (i * 90.0f);
@@ -1728,7 +1795,7 @@ int main() {
 
 					char texto_codigo[16];
 					sprintf_s(texto_codigo, sizeof(texto_codigo), "%d", web.codigos[i]);
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), 260.0f, y_pos + 20.0f, ALLEGRO_ALIGN_CENTER, texto_codigo);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), 260.0f, y_pos + 26.0f, ALLEGRO_ALIGN_CENTER, texto_codigo);
 				}
 
 				for (int j = 0; j < 3; j++) {
@@ -1736,7 +1803,7 @@ int main() {
 					al_draw_filled_rectangle(700.0f, y_pos, 1080.0f, y_pos + 60.0f, al_map_rgb(50, 50, 80));
 					al_draw_rectangle(700.0f, y_pos, 1080.0f, y_pos + 60.0f, al_map_rgb(255, 255, 255), 2.0f);
 
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), 710.0f, y_pos + 20.0f, 0, web.descricoes[j]);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), 710.0f, y_pos + 26.0f, 0, web.descricoes[j]);
 				}
 
 				for (int i = 0; i < 3; i++) {
@@ -1749,7 +1816,7 @@ int main() {
 
 				al_draw_filled_rectangle(LARGURA_TELA / 2 - 100, 500, LARGURA_TELA / 2 + 100, 550, al_map_rgb(0, 150, 100));
 				al_draw_rectangle(LARGURA_TELA / 2 - 100, 500, LARGURA_TELA / 2 + 100, 550, al_map_rgb(255, 255, 255), 2.0f);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 515, ALLEGRO_ALIGN_CENTER, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 521, ALLEGRO_ALIGN_CENTER, "CONFIRMAR");
 
 				if (web.erro) {
 					al_draw_text(fonte, al_map_rgb(255, 0, 0), LARGURA_TELA / 2, 580, ALLEGRO_ALIGN_CENTER, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
@@ -1762,22 +1829,29 @@ int main() {
 						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2, 580, ALLEGRO_ALIGN_CENTER, "CORRETO!");
 					}
 				}
+
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2, 620, ALLEGRO_ALIGN_CENTER, "[ESC] Voltar para Fase 2");
 				break;
 			}
 			
 			// ENIGMA 5
 			case ESTADO_ENIGMA5: {
 				al_clear_to_color(al_map_rgb(25, 20, 35));
-				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2, 25, ALLEGRO_ALIGN_CENTER, "CONSULTA SQL VISUAL - BANCO DE DADOS");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 60, ALLEGRO_ALIGN_CENTER, "COMO MONTAR A QUERY:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2, 85, ALLEGRO_ALIGN_CENTER, "Clique num bloco para o selecionar (fica amarelo) e clique em outro para os trocar de lugar.");
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 115, ALLEGRO_ALIGN_CENTER, "OBJETIVO: Monte a instrucao exata: SELECT * FROM users WHERE status = 'ACTIVE'");
+				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2, 18, ALLEGRO_ALIGN_CENTER, "CONSULTA SQL VISUAL - BANCO DE DADOS");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2, 44, ALLEGRO_ALIGN_CENTER, "Objetivo: Montar uma consulta de selecao (SELECT) filtrada para buscar todos os registros");
+				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2, 62, ALLEGRO_ALIGN_CENTER, "da tabela 'users' cujo 'status' tenha o valor exato 'ACTIVE'.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 88, ALLEGRO_ALIGN_CENTER, "Instrucao: Clique em um bloco para selecionar e em outro para trocar de lugar ate montar a sequencia correta.");
+				al_draw_text(fonte, al_map_rgb(200, 210, 220), LARGURA_TELA / 2, 108, ALLEGRO_ALIGN_CENTER, "- SELECT: define quais colunas/dados voce quer buscar");
+				al_draw_text(fonte, al_map_rgb(200, 210, 220), LARGURA_TELA / 2, 126, ALLEGRO_ALIGN_CENTER, "- FROM: indica de qual tabela esses dados vem");
+				al_draw_text(fonte, al_map_rgb(200, 210, 220), LARGURA_TELA / 2, 144, ALLEGRO_ALIGN_CENTER, "- WHERE: aplica a condicao/filtro para pegar apenas os registros desejados");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2, 164, ALLEGRO_ALIGN_CENTER, "Ao terminar, clique em CONFIRMAR.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2, 190, ALLEGRO_ALIGN_CENTER, "Dica: Monte primeiro a parte que define o que pegar e de onde vem; em seguida, encaixe a condicao de filtro.");
 
 				float largura_bloco = 130.0f;
 				float altura_bloco = 55.0f;
 				float inicio_x = LARGURA_TELA / 2 - 280.0f;
-				float y_linha1 = 220.0f;
-				float y_linha2 = 300.0f;
+				float y_linha1 = 250.0f;
+				float y_linha2 = 330.0f;
 
 				for (int i = 0; i < 8; i++) {
 					float bloco_x, bloco_y;
@@ -1795,41 +1869,43 @@ int main() {
 					al_draw_rectangle(bloco_x, bloco_y, bloco_x + largura_bloco, bloco_y + altura_bloco, al_map_rgb(255, 255, 255), 2.0f);
 
 					int token_idx = bd.slots[i];
-					al_draw_text(fonte, al_map_rgb(255, 255, 255), bloco_x + (largura_bloco / 2.0f), bloco_y + 18.0f, ALLEGRO_ALIGN_CENTER, bd.tokens[token_idx]);
+					al_draw_text(fonte, al_map_rgb(255, 255, 255), bloco_x + (largura_bloco / 2.0f), bloco_y + 24.0f, ALLEGRO_ALIGN_CENTER, bd.tokens[token_idx]);
 				}
 
 				float botao_x = LARGURA_TELA / 2 - 100.0f;
-				float botao_y = 420.0f;
+				float botao_y = 445.0f;
 				float botao_largura = 200.0f;
 				float botao_altura = 50.0f;
 
 				al_draw_filled_rectangle(botao_x, botao_y, botao_x + botao_largura, botao_y + botao_altura, al_map_rgb(0, 150, 100));
 				al_draw_rectangle(botao_x, botao_y, botao_x + botao_largura, botao_y + botao_altura, al_map_rgb(255, 255, 255), 2.0f);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, botao_y + 16.0f, ALLEGRO_ALIGN_CENTER, "CONFIRMAR");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, botao_y + 21.0f, ALLEGRO_ALIGN_CENTER, "CONFIRMAR");
 
 				if (bd.erro) {
-					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 500.0f, ALLEGRO_ALIGN_CENTER, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 520.0f, ALLEGRO_ALIGN_CENTER, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
 				}
 				if (bd.acertou) {
 					if (bd.tentativa_atual == 0) {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 500.0f, ALLEGRO_ALIGN_CENTER, "CORRETO! +1000 pontos de primeira!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 520.0f, ALLEGRO_ALIGN_CENTER, "CORRETO! +1000 pontos de primeira!");
 					}
 					else {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 500.0f, ALLEGRO_ALIGN_CENTER, "CORRETO!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 520.0f, ALLEGRO_ALIGN_CENTER, "CORRETO!");
 					}
 				}
+
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 560.0f, ALLEGRO_ALIGN_CENTER, "[ESC] Voltar para Fase 2");
 				break;
 			}
 
 			// ENIGMA 6
 			case ESTADO_ENIGMA6: {
 				al_clear_to_color(al_map_rgb(20, 25, 38));
-				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2.0f, 20.0f, ALLEGRO_ALIGN_CENTER, "OTIMIZACAO DE SINAL - PRE-CALCULO E CALCULO 1");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 52.0f, ALLEGRO_ALIGN_CENTER, "COMO RESOLVER:");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 64.0f, ALLEGRO_ALIGN_CENTER, "1. Em f(x) = ax^2 + bx + c (com a > 0), a parabola tem concavidade para cima e um ponto minimo (vertice).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 82.0f, ALLEGRO_ALIGN_CENTER, "2. Formula do vertice: x_v = -b / (2a)  ou  pela derivada: f'(x) = 2ax + b = 0 -> x = -b / (2a).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 100.0f, ALLEGRO_ALIGN_CENTER, "3. Dica pratica: mova o ponteiro no eixo X e observe f(x) diminuir ate o menor valor antes de voltar a subir.");
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2.0f, 118.0f, ALLEGRO_ALIGN_CENTER, "OBJETIVO: Ajuste o ponteiro de frequencia no ponto minimo da funcao e pressione ENTER.");
+				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2.0f, 16.0f, ALLEGRO_ALIGN_CENTER, "OTIMIZACAO DE SINAL - PRE-CALCULO E CALCULO 1");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 42.0f, ALLEGRO_ALIGN_CENTER, "Objetivo: Posicionar o ponteiro no ponto minimo (vertice) da funcao quadratica.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 64.0f, ALLEGRO_ALIGN_CENTER, "Instrucao: Em uma parabola com abertura para cima (a > 0), o valor de f(x) cai ate atingir um");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 82.0f, ALLEGRO_ALIGN_CENTER, "fundo e depois volta a subir. Esse ponto mais baixo e o vertice, encontrado por x = -b / (2a) ou");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 100.0f, ALLEGRO_ALIGN_CENTER, "onde a inclinacao zera. Mova o ponteiro com Setas / A-D e aperte ENTER para confirmar.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2.0f, 124.0f, ALLEGRO_ALIGN_CENTER, "Dica: Acompanhe o valor de f(x) enquanto move o ponteiro: o minimo esta no menor valor antes de voltar a crescer.");
 
 				char texto_funcao[128];
 				sprintf_s(texto_funcao, sizeof(texto_funcao), "FUNCAO: f(x) = %dx^2 %c %dx %c %d",
@@ -1838,12 +1914,12 @@ int main() {
 					abs(e.b),
 					(e.c >= 0) ? '+' : '-',
 					abs(e.c));
-				al_draw_text(fonte, al_map_rgb(100, 255, 150), LARGURA_TELA / 2.0f, 152.0f, ALLEGRO_ALIGN_CENTER, texto_funcao);
+				al_draw_text(fonte, al_map_rgb(100, 255, 150), LARGURA_TELA / 2.0f, 154.0f, ALLEGRO_ALIGN_CENTER, texto_funcao);
 
 				int fx_atual = avaliar_enigma_calculo(&e, e.x_ponteiro);
 				char texto_estado[128];
 				sprintf_s(texto_estado, sizeof(texto_estado), "PONTEIRO: x = %d   |   SINAL: f(%d) = %d", e.x_ponteiro, e.x_ponteiro, fx_atual);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 178.0f, ALLEGRO_ALIGN_CENTER, texto_estado);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 180.0f, ALLEGRO_ALIGN_CENTER, texto_estado);
 
 				float painel_x1 = 220.0f;
 				float painel_y1 = 215.0f;
@@ -1880,44 +1956,40 @@ int main() {
 				}
 
 				if (e.erro) {
-					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-						"RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "RESPOSTA INCORRETA! Tente novamente (-500 pontos)");
 				}
 				if (e.acertou) {
 					if (e.tentativa_atual == 0) {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-							"CORRETO! +1000 pontos de primeira!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "CORRETO! +1000 pontos de primeira!");
 					}
 					else {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-							"CORRETO!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "CORRETO!");
 					}
 				}
 
-				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER,
-					"[SETAS / A-D] Mover ponteiro   |   [ENTER] Confirmar   |   [ESC] Voltar para Fase 2");
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER, "[SETAS / A-D] Mover ponteiro   |   [ENTER] Confirmar   |   [ESC] Voltar para Fase 2");
 				break;
 			}
 
 			// ENIGMA 7
 			case ESTADO_ENIGMA7: {
 				al_clear_to_color(al_map_rgb(20, 22, 36));
-				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2.0f, 18.0f, ALLEGRO_ALIGN_CENTRE, "LASER DA PORTA - GEOMETRIA ANALITICA");
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 44.0f, ALLEGRO_ALIGN_CENTER, "COMO CALCULAR O COEFICIENTE ANGULAR (m):");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 64.0f, ALLEGRO_ALIGN_CENTER, "1. Dados dois pontos A(x1, y1) e B(x2, y2), a inclinacao da reta e m = (y2 - y1) / (x2 - x1).");
-				al_draw_text(fonte, al_map_rgb(200, 200, 200), LARGURA_TELA / 2.0f, 84.0f, ALLEGRO_ALIGN_CENTER, "2. Ex: com A(1, 2) e B(3, 6), temos m = (6 - 2) / (3 - 1) = 4 / 2 = 2.");
-				al_draw_text(fonte, al_map_rgb(255, 255, 0), LARGURA_TELA / 2.0f, 112.0f, ALLEGRO_ALIGN_CENTER, "OBJETIVO: Ajuste o laser para o coeficiente angular m e pressione ENTER para alinha-lo.");
+				al_draw_text(fonte, al_map_rgb(0, 255, 255), LARGURA_TELA / 2.0f, 16.0f, ALLEGRO_ALIGN_CENTRE, "LASER DA PORTA - GEOMETRIA ANALITICA");
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 42.0f, ALLEGRO_ALIGN_CENTER, "Objetivo: Ajustar o coeficiente angular (m) para alinhar o laser entre os dois pontos dados.");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 64.0f, ALLEGRO_ALIGN_CENTER, "Instrucao: O coeficiente angular (m) mede a inclinacao da reta entre dois pontos A(x1, y1) e");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 82.0f, ALLEGRO_ALIGN_CENTER, "B(x2, y2) pela formula m = (y2 - y1) / (x2 - x1). Ajuste o valor de m com Setas / A-D");
+				al_draw_text(fonte, al_map_rgb(210, 220, 230), LARGURA_TELA / 2.0f, 100.0f, ALLEGRO_ALIGN_CENTER, "e aperte ENTER para disparar.");
+				al_draw_text(fonte, al_map_rgb(255, 220, 90), LARGURA_TELA / 2.0f, 124.0f, ALLEGRO_ALIGN_CENTER, "Dica: Subtraia sempre na mesma ordem - segundo ponto menos o primeiro - tanto no y quanto no x.");
 
 				char texto_pontos[128];
 				sprintf_s(texto_pontos, sizeof(texto_pontos), "PONTOS: A(%d, %d)   e   B(%d, %d)",
 					ga.x1, ga.y1, ga.x2, ga.y2);
-				al_draw_text(fonte, al_map_rgb(100, 255, 150), LARGURA_TELA / 2.0f, 148.0f, ALLEGRO_ALIGN_CENTER, texto_pontos);
+				al_draw_text(fonte, al_map_rgb(100, 255, 150), LARGURA_TELA / 2.0f, 154.0f, ALLEGRO_ALIGN_CENTER, texto_pontos);
 
 				char texto_dial[128];
 				sprintf_s(texto_dial, sizeof(texto_dial), "DIAL DO LASER: m = %d", ga.m_dial);
-				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 174.0f, ALLEGRO_ALIGN_CENTER, texto_dial);
+				al_draw_text(fonte, al_map_rgb(255, 255, 255), LARGURA_TELA / 2.0f, 178.0f, ALLEGRO_ALIGN_CENTER, texto_dial);
 
-				// Painel do feixe de laser com primitivas
 				float px1 = 220.0f;
 				float py1 = 210.0f;
 				float px2 = LARGURA_TELA - 220.0f;
@@ -1937,30 +2009,24 @@ int main() {
 				if (alvo_y_atual < py1 + 15.0f) alvo_y_atual = py1 + 15.0f;
 				if (alvo_y_atual > py2 - 15.0f) alvo_y_atual = py2 - 15.0f;
 
-				// Sensor da porta à direita
 				al_draw_filled_rectangle(alvo_x - 8.0f, alvo_y_correto - 16.0f, alvo_x + 8.0f, alvo_y_correto + 16.0f, al_map_rgb(0, 220, 255));
-				// Feixe do laser saindo do emissor
 				ALLEGRO_COLOR cor_laser = (ga.m_dial == ga.m_correto) ? al_map_rgb(0, 255, 100) : al_map_rgb(255, 80, 80);
 				al_draw_line(emissor_x, emissor_y, alvo_x, alvo_y_atual, cor_laser, 3.0f);
 				al_draw_filled_circle(emissor_x, emissor_y, 10.0f, al_map_rgb(255, 200, 0));
 
 				if (ga.erro) {
-					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-						"FEIXE DESALINHADO! Tente novamente (-500 pontos)");
+					al_draw_text(fonte, al_map_rgb(255, 60, 60), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "FEIXE DESALINHADO! Tente novamente (-500 pontos)");
 				}
 				if (ga.acertou) {
 					if (ga.tentativa_atual == 0) {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-							"CORRETO! +1000 pontos de primeira!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "CORRETO! +1000 pontos de primeira!");
 					}
 					else {
-						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER,
-							"CORRETO!");
+						al_draw_text(fonte, al_map_rgb(0, 255, 100), LARGURA_TELA / 2.0f, 430.0f, ALLEGRO_ALIGN_CENTER, "CORRETO!");
 					}
 				}
 
-				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER,
-					"[SETAS / A-D] Ajustar dial m   |   [ENTER] Disparar laser   |   [ESC] Voltar para Fase 2");
+				al_draw_text(fonte, al_map_rgb(180, 180, 180), LARGURA_TELA / 2.0f, 475.0f, ALLEGRO_ALIGN_CENTER, "[SETAS / A-D] Ajustar dial m   |   [ENTER] Disparar laser   |   [ESC] Voltar para Fase 2");
 				break;
 			}
 
